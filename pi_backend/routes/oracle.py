@@ -5,7 +5,7 @@ import os
 import math
 from datetime import datetime
 from dotenv import load_dotenv
-from api.schema import OracleReturn, Prediction
+from pi_backend.schema import OracleReturn, Prediction
 
 router = APIRouter()
 load_dotenv()

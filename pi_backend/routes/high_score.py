@@ -5,7 +5,7 @@ from psycopg2.extras import RealDictCursor
 import os
 from dotenv import load_dotenv
 
-from api.schema import HighScoreReturn
+from pi_backend.schema import HighScoreReturn
 
 router = APIRouter()
 load_dotenv()

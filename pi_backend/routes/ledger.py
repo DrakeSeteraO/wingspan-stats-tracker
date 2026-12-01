@@ -8,7 +8,7 @@ import sys
 from dotenv import load_dotenv
 
 # Import your Pydantic model from the schema.py file in the root directory
-from api.schema import LedgerData
+from pi_backend.schema import LedgerData
 
 router = APIRouter()
 

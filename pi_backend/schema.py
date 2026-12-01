@@ -61,11 +61,6 @@ class RecordHighScore(BaseModel):
     achievers: List[AchieverDetail]
 
 
-class HighScoreReturn(BaseModel):
-    personal: List[PlayerHighScoreData]
-    overall: List[RecordHighScore]
-
-
 class Prediction(BaseModel):
     title: str
     player: str
