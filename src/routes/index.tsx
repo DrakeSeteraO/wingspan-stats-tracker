@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import { ArtPlaceholder } from "../components/ArtPlaceholder";
 import { MetricSelect } from "../components/MetricSelect";
-import { players, type GameRecord } from "../data/mockData";
+import { players, playerColors type GameRecord } from "../data/mockData";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -225,13 +225,37 @@ function TrendsPage() {
   }, [liveGames, score, activePlayers]);
 
   // A dynamic color palette to replace the hardcoded mock colors
-  const colorPalette = [
+const colorPalette = [
     "var(--chart-1)",
     "var(--chart-2)",
     "var(--chart-3)",
     "var(--chart-4)",
     "var(--chart-5)",
+    "#c96a4b", // Terracotta / Robin breast
+    "#3b7a75", // Deep Mallard teal
+    "#8f5b9e", // Plum / Violet-green swallow
+    "#d49a35", // Ochre / Goldfinch
+    "#4a7ab5", // Indigo bunting blue
+    "#6b8e4e", // Moss / Warbler olive
+    "#b84a62", // Rosefinch crimson
   ];
+
+  // Assigns each player a consistent, unique color across filter changes
+  const getPlayerColor = (playerName: string) => {
+    if (playerColors[playerName]) {
+      return playerColors[playerName];
+    }
+    const knownIndex = players.indexOf(playerName);
+    if (knownIndex !== -1) {
+      return colorPalette[knownIndex % colorPalette.length];
+    }
+    // Deterministic hash fallback for any new players not yet in mockData
+    let hash = 0;
+    for (let i = 0; i < playerName.length; i++) {
+      hash = playerName.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colorPalette[Math.abs(hash) % colorPalette.length];
+  };
 
   const allPlayersSelected = selectedPlayers.length === 0;
   const togglePlayer = (name: string) => {
@@ -378,7 +402,7 @@ function TrendsPage() {
                     type="monotone"
                     dataKey={p}
                     name={p}
-                    stroke={colorPalette[index % colorPalette.length]}
+                    stroke={getPlayerColor(p)}
                     strokeWidth={2.5}
                     dot={{ r: 4, strokeWidth: 2, fill: "var(--card)" }}
                     activeDot={{ r: 6 }}
@@ -395,7 +419,7 @@ function TrendsPage() {
                       type="linear"
                       dataKey={`${p}_trend`}
                       name={`${p} Trend`}
-                      stroke={colorPalette[index % colorPalette.length]}
+                      stroke={getPlayerColor(p)}
                       strokeWidth={2}
                       strokeDasharray="5 5" // Makes it dotted
                       dot={false} // Removes the points on the trendline
