@@ -49,7 +49,7 @@ const scoreOptions = [
   { value: "food", label: "Food on Cards" },
   { value: "tucked", label: "Tucked Cards" },
   { value: "nectar", label: "Nectar" },
-  { value: "wins", label: "Wins"},
+  { value: "wins", label: "Wins" },
 ];
 
 const intervalOptions = [
@@ -225,7 +225,7 @@ function TrendsPage() {
   }, [liveGames, score, activePlayers]);
 
   // A dynamic color palette to replace the hardcoded mock colors
-const colorPalette = [
+  const colorPalette = [
     "var(--chart-1)",
     "var(--chart-2)",
     "var(--chart-3)",
