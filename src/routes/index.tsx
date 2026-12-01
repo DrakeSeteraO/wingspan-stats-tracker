@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import { ArtPlaceholder } from "../components/ArtPlaceholder";
 import { MetricSelect } from "../components/MetricSelect";
-import { players, playerColors type GameRecord } from "../data/mockData";
+import { players, playerColors, type GameRecord } from "../data/mockData";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
