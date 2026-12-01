@@ -231,13 +231,12 @@ const colorPalette = [
     "var(--chart-3)",
     "var(--chart-4)",
     "var(--chart-5)",
-    "#c96a4b", // Terracotta / Robin breast
-    "#3b7a75", // Deep Mallard teal
     "#8f5b9e", // Plum / Violet-green swallow
-    "#d49a35", // Ochre / Goldfinch
     "#4a7ab5", // Indigo bunting blue
-    "#6b8e4e", // Moss / Warbler olive
     "#b84a62", // Rosefinch crimson
+    "#3b7a75", // Deep Mallard teal
+    "#d49a35", // Ochre / Goldfinch
+    "#6b8e4e", // Moss / Warbler olive
   ];
 
   // Assigns each player a consistent, unique color across filter changes
