@@ -36,13 +36,12 @@ _telemetry_client = httpx.AsyncClient(timeout=1.0)
 async def _report_hit():
     try:
         await _telemetry_client.post(
-            "http://127.0.0.1:8000/api/telemetry/hit",
+            "http://127.0.0.1:8001/api/telemetry/hit",
             json={"serverId": "wingspan-backend", "count": 1},
-            # headers={"Authorization": "Bearer YOUR_API_KEY"},  # uncomment if PI_API_KEY is set
         )
     except Exception:
-        pass  # Never break wingspan-backend if the control panel is down
-
+        pass
+    
 @app.middleware("http")
 async def track_usage(request: Request, call_next):
     asyncio.create_task(_report_hit())
