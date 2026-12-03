@@ -6,6 +6,10 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+import asyncio
+import httpx
+from fastapi import FastAPI, Request
+
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 load_dotenv()
@@ -26,6 +30,23 @@ ip_requests: dict[str, deque[float]] = defaultdict(deque)
 global_requests: deque[float] = deque()
 
 app = FastAPI()
+
+_telemetry_client = httpx.AsyncClient(timeout=1.0)
+
+async def _report_hit():
+    try:
+        await _telemetry_client.post(
+            "http://127.0.0.1:8000/api/telemetry/hit",
+            json={"serverId": "wingspan-backend", "count": 1},
+            # headers={"Authorization": "Bearer YOUR_API_KEY"},  # uncomment if PI_API_KEY is set
+        )
+    except Exception:
+        pass  # Never break wingspan-backend if the control panel is down
+
+@app.middleware("http")
+async def track_usage(request: Request, call_next):
+    asyncio.create_task(_report_hit())
+    return await call_next(request)
 
 app.add_middleware(
     CORSMiddleware,
