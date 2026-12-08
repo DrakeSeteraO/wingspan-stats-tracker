@@ -27,6 +27,7 @@ export const Route = createFileRoute("/records/$metric")({
 interface RecordPoint {
   label: string;
   exactDate: string;
+  exactTimestamp?: string;
   score: number;
   previousScore: number | null;
   player: string;
@@ -83,6 +84,38 @@ function formatFullDate(iso: string) {
   });
 }
 
+function formatAxisTick(ts: number, spanDays: number, crossYear: boolean) {
+  const d = new Date(ts);
+  if (spanDays === 0) {
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+  if (spanDays <= 2) {
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+    });
+  }
+  if (spanDays <= 300) {
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      ...(crossYear ? { year: "2-digit" } : {}),
+    });
+  }
+  if (spanDays <= 1460) {
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      year: "2-digit",
+    });
+  }
+  return d.toLocaleDateString("en-US", { year: "numeric" });
+}
+
 function getHolderColor(player: string) {
   const firstPlayer = player.split(",")[0].trim();
   return playerColors[firstPlayer] || "var(--chart-1)";
@@ -110,9 +143,7 @@ function RecordTooltip({ active, payload, unit }: CustomTooltipProps) {
       ? Math.round((point.score - point.previousScore) * 100) / 100
       : null;
   const deltaText =
-    rawDelta !== null && rawDelta !== 0
-      ? `${rawDelta > 0 ? "+" : ""}${rawDelta}`
-      : null;
+    rawDelta !== null && rawDelta !== 0 ? `${rawDelta > 0 ? "+" : ""}${rawDelta}` : null;
 
   return (
     <div className="rounded-xl border border-border bg-popover p-3.5 text-sm text-popover-foreground shadow-md">
@@ -132,10 +163,7 @@ function RecordTooltip({ active, payload, unit }: CustomTooltipProps) {
         <p className="mt-1 text-xs italic text-muted-foreground">Category: {point.detail}</p>
       )}
       <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-2 font-semibold">
-        <span
-          className="h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: color }}
-        />
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} />
         <span>{point.player}</span>
       </div>
     </div>
@@ -151,16 +179,7 @@ interface CustomDotProps {
 function RecordDot({ cx, cy, payload }: CustomDotProps) {
   if (cx == null || cy == null || !payload) return null;
   const color = getHolderColor(payload.player);
-  return (
-    <circle
-      cx={cx}
-      cy={cy}
-      r={5}
-      fill="var(--card)"
-      stroke={color}
-      strokeWidth={2.5}
-    />
-  );
+  return <circle cx={cx} cy={cy} r={5} fill="var(--card)" stroke={color} strokeWidth={2.5} />;
 }
 
 function RecordHistoryPage() {
@@ -184,9 +203,7 @@ function RecordHistoryPage() {
 
   useEffect(() => {
     let isActive = true;
-    const payload = isPersonal
-      ? { metric, interval, player: activePlayer }
-      : { metric, interval };
+    const payload = isPersonal ? { metric, interval, player: activePlayer } : { metric, interval };
     const cacheKey = JSON.stringify(payload);
 
     if (recordCache.has(cacheKey)) {
@@ -231,11 +248,58 @@ function RecordHistoryPage() {
     };
   }, [metric, interval, isPersonal, activePlayer]);
 
+  const chartData = useMemo(() => {
+    if (!data?.history.length) return [];
+    let lastTs = -Infinity;
+
+    return data.history.map((point) => {
+      const raw = point.exactTimestamp || point.exactDate;
+      let ts = new Date(raw.includes("T") ? raw : `${raw}T00:00:00`).getTime();
+      // Keep timestamps strictly increasing if two records share the exact same date/time
+      if (ts <= lastTs) {
+        ts = lastTs + 60_000;
+      }
+      lastTs = ts;
+      return { ...point, timestamp: ts };
+    });
+  }, [data]);
+
+  const { xDomain, xTicks, spanDays, crossYear } = useMemo(() => {
+    if (!chartData.length) {
+      return {
+        xDomain: [0, 1] as [number, number],
+        xTicks: undefined,
+        spanDays: 0,
+        crossYear: false,
+      };
+    }
+
+    const minTs = chartData[0].timestamp;
+    const maxTs = chartData[chartData.length - 1].timestamp;
+    const oneDay = 86_400_000;
+
+    if (minTs === maxTs) {
+      return {
+        xDomain: [minTs - oneDay, maxTs + oneDay] as [number, number],
+        xTicks: [minTs],
+        spanDays: 0,
+        crossYear: false,
+      };
+    }
+
+    return {
+      xDomain: [minTs, maxTs] as [number, number],
+      xTicks: undefined,
+      spanDays: (maxTs - minTs) / oneDay,
+      crossYear: new Date(minTs).getFullYear() !== new Date(maxTs).getFullYear(),
+    };
+  }, [chartData]);
+
   const metricLabel =
     data?.label ??
     (isPersonal
       ? `${activePlayer} — Personal Best`
-      : recordOptions.find((o) => o.value === metric)?.label ?? metric);
+      : (recordOptions.find((o) => o.value === metric)?.label ?? metric));
 
   const unit = data?.unit ?? "pts";
   const latestRecord = data?.history[data.history.length - 1];
@@ -280,9 +344,7 @@ function RecordHistoryPage() {
 
       {/* Control panel */}
       <div className="field-card mt-8 p-4 sm:p-6 lg:p-8">
-        <div
-          className={`grid gap-6 lg:gap-8 ${isPersonal ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}
-        >
+        <div className={`grid gap-6 lg:gap-8 ${isPersonal ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           <MetricSelect
             label="Record"
             value={metric}
@@ -335,13 +397,16 @@ function RecordHistoryPage() {
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={data.history}
-                margin={{ top: 12, right: 16, left: -8, bottom: 8 }}
-              >
+              <LineChart data={chartData} margin={{ top: 12, right: 16, left: -8, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="4 6" stroke="var(--border)" />
                 <XAxis
-                  dataKey="label"
+                  dataKey="timestamp"
+                  type="number"
+                  scale="time"
+                  domain={xDomain}
+                  ticks={xTicks}
+                  padding={{ left: 20, right: 20 }}
+                  tickFormatter={(ts) => formatAxisTick(Number(ts), spanDays, crossYear)}
                   stroke="var(--muted-foreground)"
                   tick={{ fontSize: 12, fontFamily: "Nunito Sans, sans-serif" }}
                   tickLine={false}

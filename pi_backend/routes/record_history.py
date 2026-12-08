@@ -118,7 +118,11 @@ def build_progression(
     for e in entries:
         gid = e["game_id"]
         if gid not in games:
-            games[gid] = {"date_obj": e["date_obj"], "items": []}
+            games[gid] = {
+                "date_obj": e["date_obj"],
+                "exact_ts": e.get("exact_ts", f"{e['date_obj'].isoformat()}T00:00:00"),
+                "items": [],
+            }
         games[gid]["items"].append(e)
 
     current_best_raw = None
@@ -149,6 +153,7 @@ def build_progression(
                     "previousScore": current_best_display,
                     "player": ", ".join(holders),
                     "detail": ", ".join(details) if details else None,
+                    "exactTimestamp": info["exact_ts"]
                 }
             )
             current_best_raw = best_raw
@@ -165,6 +170,7 @@ def build_progression(
             "previousScore": m["previousScore"],
             "player": m["player"],
             "detail": m["detail"],
+            "exactTimestamp": m["exactTimestamp"]
         }
 
     return list(buckets.values())
@@ -173,6 +179,10 @@ def build_progression(
 def to_date(raw_date) -> date:
     return raw_date.date() if isinstance(raw_date, datetime) else raw_date
 
+def to_iso_timestamp(raw_date) -> str:
+    if isinstance(raw_date, datetime):
+        return raw_date.strftime("%Y-%m-%dT%H:%M:%S")
+    return f"{raw_date.isoformat()}T00:00:00"
 
 @router.post("/api/record-history")
 def get_record_history(req: RecordHistoryRequest):
@@ -221,6 +231,7 @@ def get_record_history(req: RecordHistoryRequest):
                         "player": pname,
                         "raw_value": val,
                         "display_score": val,
+                        "exact_ts": to_iso_timestamp(raw_date)
                     }
                 )
 
@@ -250,6 +261,7 @@ def get_record_history(req: RecordHistoryRequest):
                         "player": pname,
                         "raw_value": val,
                         "display_score": val,
+                        "exact_ts": to_iso_timestamp(raw_date)
                     }
                 )
 
@@ -281,6 +293,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "player": pname,
                             "raw_value": val,
                             "display_score": val,
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
 
@@ -314,6 +327,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "player": pname,
                             "raw_value": val,
                             "display_score": val,
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
 
@@ -339,6 +353,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "player": pname,
                             "raw_value": val,
                             "display_score": val,
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
 
@@ -384,6 +399,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "raw_value": float(raw_ratio),
                             "display_score": float(pct),
                             "detail": category,
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
 
@@ -428,6 +444,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "player": pname,
                             "raw_value": raw_var,
                             "display_score": round(raw_var, 2),
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
 
@@ -462,6 +479,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "player": pname,
                             "raw_value": val,
                             "display_score": val,
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
 
@@ -485,6 +503,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "player": pname,
                             "raw_value": val,
                             "display_score": val,
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
 
@@ -517,6 +536,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "player": pname,
                             "raw_value": val,
                             "display_score": val,
+                            "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
         else:
