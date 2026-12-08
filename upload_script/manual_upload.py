@@ -3,6 +3,7 @@ import psycopg2
 import uuid
 from datetime import datetime
 from dotenv import load_dotenv
+from elo_utils import update_elo_after_insert
 
 # --- PostgreSQL Configuration ---
 load_dotenv()
@@ -121,6 +122,16 @@ def main():
                     (player_id, game_id, total, bird, bonus_card, end_of_round_goals, eggs, food_on_cards, tucked_cards, nectar) 
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, (p['player_id'], game_id, p['total'], p['bird'], p['bonus'], p['eor'], p['eggs'], p['food'], p['tucked'], p['nectar']))
+            
+            # 3. Calculate & save EVO deltas (recalculates full history if backdated)
+            elo_deltas = update_elo_after_insert(cursor, game_id)
+
+            # Commit the transaction to save this specific game
+            conn.commit()
+            print(f"\n✅ Successfully saved game from {date_input} to the database!")
+            for p in player_stats:
+                delta = elo_deltas.get(p["player_id"], 0.0)
+                print(f"   ↳ EVO change ({p['player_id'][:8]}...): {delta:+.1f}")
             
             # Commit the transaction to save this specific game
             conn.commit()

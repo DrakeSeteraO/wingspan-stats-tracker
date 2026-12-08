@@ -4,6 +4,7 @@ import psycopg2
 from datetime import datetime
 from pathlib import Path
 from dotenv import load_dotenv
+from elo_utils import update_elo_after_insert
 
 # --- PostgreSQL Configuration ---
 load_dotenv()
@@ -173,6 +174,20 @@ def upload_to_postgres():
                         SELECT 1 FROM player_game_stats WHERE player_id = %s AND game_id = %s
                     )
                 """, (s_pid, game_id, total, bird_pts, bonus, eor, eggs, food, tucked, nectar, s_pid, game_id))
+
+            # Calculate & store EVO deltas for this game (auto-recalcs if backdated)
+            elo_deltas = update_elo_after_insert(cursor, game_id)
+
+            conn.commit()
+            
+            mark_as_uploaded(game_id)
+            uploaded_games.add(game_id)
+            
+            if any(abs(d) > 1e-9 for d in elo_deltas.values()):
+                summary = ", ".join(f"{pid[:6]}:{d:+.1f}" for pid, d in elo_deltas.items())
+                print(f"✅ Uploaded Game: {game_id} | EVO: {summary}")
+            else:
+                print(f"✅ Uploaded Game: {game_id} | EVO: skipped (bot/unmapped player)")
 
             conn.commit()
             
