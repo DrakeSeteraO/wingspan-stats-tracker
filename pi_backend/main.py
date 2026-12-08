@@ -18,6 +18,8 @@ from pi_backend.routes.ledger import router as ledger_router
 from pi_backend.routes.trend import router as trend_router
 from pi_backend.routes.high_score import router as high_score_router
 from pi_backend.routes.oracle import router as oracle_router
+from pi_backend.routes.record_history import router as record_history_router
+
 
 PI_API_SECRET = os.getenv("PI_API_SECRET")
 
@@ -118,3 +120,4 @@ app.include_router(ledger_router)
 app.include_router(trend_router)
 app.include_router(high_score_router)
 app.include_router(oracle_router)
+app.include_router(record_history_router)

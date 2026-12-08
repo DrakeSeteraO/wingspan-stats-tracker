@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Egg, Feather, Trophy, ArrowDownWideNarrow, Sparkles } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Egg, Feather, Trophy, ArrowDownWideNarrow, Sparkles, TrendingUp } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MetricSelect } from "../components/MetricSelect";
@@ -79,6 +79,19 @@ export interface HighScoreReturn {
   personal: PlayerHighScoreData[];
   overall: RecordHighScore[];
   superlatives: SuperlativeRecord[]; // New array
+}
+
+function getRecordSlug(recordName: string): string | null {
+  const normalized = recordName.toLowerCase();
+  if (normalized.includes("total")) return "total";
+  if (normalized.includes("bird")) return "bird";
+  if (normalized.includes("bonus")) return "bonus_card";
+  if (normalized.includes("round") || normalized.includes("goal")) return "end_of_round_goals";
+  if (normalized.includes("egg")) return "eggs";
+  if (normalized.includes("food")) return "food_on_cards";
+  if (normalized.includes("tuck")) return "tucked_cards";
+  if (normalized.includes("nectar")) return "nectar";
+  return null;
 }
 
 const ledgerCache = new Map<string, LedgerRecord[]>();
@@ -373,36 +386,51 @@ function LedgerPage() {
                 {/* 2. Global Records Section */}
                 <h2 className="mt-12 text-2xl font-semibold">Global Records</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {highScoreData.overall.map((s) => (
-                    <div key={s.name} className="field-card p-6 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-primary">{s.name}</span>
-                          <Trophy className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <p className="mt-2 font-serif text-4xl font-semibold">{s.score}</p>
-                      </div>
-                      {/* Iterate over all tied players chronologically */}
-                      <div className="mt-4 pt-4 border-t border-border/60 flex flex-col gap-3">
-                        {s.achievers.map((achiever, idx) => (
-                          <div key={idx}>
-                            <p className="text-sm font-semibold flex items-center gap-2">
-                              <span
-                                className="h-2 w-2 rounded-full"
-                                style={{
-                                  backgroundColor: playerColors[achiever.name] || "var(--chart-5)",
-                                }}
-                              />
-                              {achiever.name}
-                            </p>
-                            <p className="mt-1 text-xs text-muted-foreground">
-                              {formatDate(achiever.date)}
-                            </p>
+                  {highScoreData.overall.map((s) => {
+                    const metricSlug = getRecordSlug(s.name);
+                    return (
+                      <div key={s.name} className="field-card p-6 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-primary">{s.name}</span>
+                            <Trophy className="h-4 w-4 text-muted-foreground" />
                           </div>
-                        ))}
+                          <p className="mt-2 font-serif text-4xl font-semibold">{s.score}</p>
+                        </div>
+
+                        <div className="mt-4 pt-4 border-t border-border/60 flex flex-col gap-3">
+                          {s.achievers.map((achiever, idx) => (
+                            <div key={idx}>
+                              <p className="text-sm font-semibold flex items-center gap-2">
+                                <span
+                                  className="h-2 w-2 rounded-full"
+                                  style={{
+                                    backgroundColor:
+                                      playerColors[achiever.name] || "var(--chart-5)",
+                                  }}
+                                />
+                                {achiever.name}
+                              </p>
+                              <p className="mt-1 text-xs text-muted-foreground">
+                                {formatDate(achiever.date)}
+                              </p>
+                            </div>
+                          ))}
+
+                          {metricSlug && (
+                            <Link
+                              to="/records/$metric"
+                              params={{ metric: metricSlug }}
+                              className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-card-foreground transition-colors hover:border-primary hover:text-primary"
+                            >
+                              <TrendingUp className="h-3.5 w-3.5" />
+                              View History
+                            </Link>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* 3. Flock Superlatives Section */}
