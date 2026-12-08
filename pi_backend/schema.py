@@ -23,13 +23,13 @@ class PlayerStat(BaseModel):
     tucked: Optional[float] = None
     nectar: Optional[float] = None
     wins: Optional[float] = None
+    elo: Optional[float] = None
 
 
 class TrendRecord(BaseModel):
     # Union allows the date to be an ISO string ("2026-07-12") or an integer ID for individual games
     date: Union[str, int]
     results: List[PlayerStat]
-    elo: Optional[float] = None
 
 
 class LedgerData(BaseModel):
