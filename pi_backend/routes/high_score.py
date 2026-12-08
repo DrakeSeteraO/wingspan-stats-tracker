@@ -52,11 +52,32 @@ def get_high_scores():
             ) as x (Category, Score)
             WHERE c.name != 'Unknown' AND Score IS NOT NULL
         ),
+        EloProgression AS (
+            SELECT
+                TO_CHAR(a.date, 'YYYY-MM-DD') as date,
+                c.name as achiever,
+                'Highest EVO' as Category,
+                ROUND((1000.0 + SUM(COALESCE(b.elo_change, 0)) OVER (
+                    PARTITION BY b.player_id
+                    ORDER BY a.date ASC, a.game_id ASC
+                    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                ))::numeric)::int as Score,
+                COALESCE(b.elo_change, 0) as elo_change
+            FROM game a
+            JOIN player_game_stats b ON a.game_id = b.game_id
+            JOIN player_info c ON b.player_id = c.player_id
+            WHERE c.name != 'Unknown'
+        ),
+        CombinedStats AS (
+            SELECT date, achiever, Category, Score FROM UnpivotedStats
+            UNION ALL
+            SELECT date, achiever, Category, Score FROM EloProgression WHERE elo_change != 0
+        ),
         PlayerScoreEarliest AS (
             SELECT 
                 Category, Score, achiever, date,
                 ROW_NUMBER() OVER(PARTITION BY Category, achiever, Score ORDER BY date ASC) as rn_player
-            FROM UnpivotedStats
+            FROM CombinedStats
         ),
         RankedRecords AS (
             SELECT 

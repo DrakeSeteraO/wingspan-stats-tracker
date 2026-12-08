@@ -42,6 +42,7 @@ export const Route = createFileRoute("/")({
 
 const scoreOptions = [
   { value: "total", label: "Total" },
+  { value: "elo", label: "EVO" },
   { value: "bird", label: "Bird" },
   { value: "bonus_card", label: "Bonus Card" },
   { value: "end_of_round_goals", label: "End of Round Goals" },

@@ -83,6 +83,7 @@ export interface HighScoreReturn {
 
 function getRecordSlug(recordName: string): string | null {
   const normalized = recordName.toLowerCase();
+  if (normalized.includes("evo") || normalized.includes("elo")) return "elo";
   if (normalized.includes("total")) return "total";
   if (normalized.includes("bird")) return "bird";
   if (normalized.includes("bonus")) return "bonus_card";

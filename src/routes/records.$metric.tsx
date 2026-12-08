@@ -63,6 +63,7 @@ const recordOptions = [
   { value: "skin_of_their_beak", label: "Superlative — Skin of Their Beak" },
   { value: "traditionalist", label: "Superlative — The Traditionalist" },
   { value: "egg_carton", label: "Superlative — The Egg Carton" },
+  { value: "elo", label: "Global — Highest EVO" },
 ];
 
 const intervalOptions = [
