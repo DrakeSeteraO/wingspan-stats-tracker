@@ -144,3 +144,10 @@ b308d95d-5a2a-4357-a5df-a92b2ac0b40b.nakama-1
 b47489dd-4605-41cb-8c66-ea13aa33636c.nakama-1
 defd1f48-3daf-4b83-afe2-49b7aa4ee01d.nakama-0
 e5b8c584-53af-4604-8c2a-af13554c89cf.nakama-1
+4e145eb5-510a-4d67-ac50-090966b07c0a.nakama-1
+4f2b28ee-631e-4426-a1fd-1d974e5adc4c.nakama-1
+6151f34b-346d-4922-a5f0-9d1b112dbee5.nakama-0
+7f399b20-fed3-4c2e-8885-1220104e2978.nakama-0
+abec1de0-5221-4436-9f06-726ac6cb82d6.nakama-0
+cdf2e3ed-d9f5-4c99-afac-6c5dc5a1a8f6.nakama-1
+ef64b8ef-51cf-43a3-8fb9-3ce50990c2b5.nakama-1

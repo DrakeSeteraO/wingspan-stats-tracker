@@ -14,6 +14,7 @@ create_db.txt
 
 # Ignore the entire wingspan directory and all its contents
 Wingspan/
+Wingspan_1/
 # Logs
 logs
 *.log

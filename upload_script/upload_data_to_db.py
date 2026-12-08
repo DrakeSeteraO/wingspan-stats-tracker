@@ -95,11 +95,37 @@ def upload_to_postgres():
 
             winner_id = "N/A"
             if scores:
-                winning_obj = max(scores, key=lambda x: x.get("_ts", -1))
-                winner_id = winning_obj.get("_pid", "Unknown ID")
-            elif players:
-                winning_obj = max(players, key=lambda x: x.get("Score", -1))
-                winner_id = winning_obj.get("ID", "Unknown ID")
+                max_score = max(x.get("_ts", -1) for x in scores)
+                top_players = [x for x in scores if x.get("_ts", -1) == max_score]
+                if len(top_players) > 1:
+                    # Map player IDs to readable names from DB or JSON
+                    json_names = {
+                        p.get("ID"): p.get("Name") or p.get("Username", "Unknown")
+                        for p in players
+                    }
+                    print(f"⚠️ TIE DETECTED in {game_id} at {max_score} pts!")
+                    for idx, tp in enumerate(top_players):
+                        pid = tp.get("_pid", "Unknown ID")
+                        cursor.execute(
+                            "SELECT name, username FROM player_info WHERE player_id = %s",
+                            (pid,),
+                        )
+                        row = cursor.fetchone()
+                        label = (
+                            f"{row[0]} ({row[1]})"
+                            if row
+                            else json_names.get(pid, "Unknown")
+                        )
+                        print(f"   [{idx}] {label} | id={pid}")
+
+                    while True:
+                        raw_pick = input("   Enter index of actual tiebreaker winner: ").strip()
+                        if raw_pick.isdigit() and 0 <= int(raw_pick) < len(top_players):
+                            winner_id = top_players[int(raw_pick)].get("_pid", "Unknown ID")
+                            break
+                        print(f"   ⚠️ Please enter a number between 0 and {len(top_players) - 1}.")
+                else:
+                    winner_id = top_players[0].get("_pid", "Unknown ID")
 
             # 1. PARENT TABLES (Converted to ON CONFLICT)
             for p in players:
