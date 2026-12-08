@@ -539,7 +539,7 @@ def get_record_history(req: RecordHistoryRequest):
                             "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
-            elif metric_key == "elo":
+            elif metric_key in ("elo", "evo"):
                 label = "Highest EVO"
                 unit = "EVO"
                 description = "Every milestone where a player reached a new all-time peak EVO rating."
