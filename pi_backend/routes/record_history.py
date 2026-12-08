@@ -539,44 +539,44 @@ def get_record_history(req: RecordHistoryRequest):
                             "exact_ts": to_iso_timestamp(raw_date)
                         }
                     )
-            elif metric_key in ("elo", "evo"):
-                label = "Highest EVO"
-                unit = "EVO"
-                description = "Every milestone where a player reached a new all-time peak EVO rating."
+        elif metric_key in ("elo", "evo"):
+            label = "Highest EVO"
+            unit = "EVO"
+            description = "Every milestone where a player reached a new all-time peak EVO rating."
 
-                cursor.execute(
-                    """
-                    WITH EloProgression AS (
-                        SELECT g.game_id, g.date, p.name,
-                            COALESCE(s.elo_change, 0) AS elo_change,
-                            1000.0 + SUM(COALESCE(s.elo_change, 0)) OVER (
-                                PARTITION BY s.player_id
-                                ORDER BY g.date ASC, g.game_id ASC
-                                ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-                            ) AS rating
-                        FROM game g
-                        JOIN player_game_stats s ON g.game_id = s.game_id
-                        JOIN player_info p ON s.player_id = p.player_id
-                        WHERE p.name != 'Unknown'
-                    )
-                    SELECT game_id, date, name, ROUND(rating::numeric)::int AS evo
-                    FROM EloProgression
-                    WHERE elo_change != 0
-                    ORDER BY date ASC, game_id ASC
-                    """
+            cursor.execute(
+                """
+                WITH EloProgression AS (
+                    SELECT g.game_id, g.date, p.name,
+                        COALESCE(s.elo_change, 0) AS elo_change,
+                        1000.0 + SUM(COALESCE(s.elo_change, 0)) OVER (
+                            PARTITION BY s.player_id
+                            ORDER BY g.date ASC, g.game_id ASC
+                            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+                        ) AS rating
+                    FROM game g
+                    JOIN player_game_stats s ON g.game_id = s.game_id
+                    JOIN player_info p ON s.player_id = p.player_id
+                    WHERE p.name != 'Unknown'
                 )
-                for gid, raw_date, pname, evo in cursor.fetchall():
-                    val = int(evo)
-                    entries.append(
-                        {
-                            "game_id": gid,
-                            "date_obj": to_date(raw_date),
-                            "exact_ts": to_iso_timestamp(raw_date),
-                            "player": pname,
-                            "raw_value": val,
-                            "display_score": val,
-                        }
-                    )
+                SELECT game_id, date, name, ROUND(rating::numeric)::int AS evo
+                FROM EloProgression
+                WHERE elo_change != 0
+                ORDER BY date ASC, game_id ASC
+                """
+            )
+            for gid, raw_date, pname, evo in cursor.fetchall():
+                val = int(evo)
+                entries.append(
+                    {
+                        "game_id": gid,
+                        "date_obj": to_date(raw_date),
+                        "exact_ts": to_iso_timestamp(raw_date),
+                        "player": pname,
+                        "raw_value": val,
+                        "display_score": val,
+                    }
+                )
         else:
             raise HTTPException(status_code=400, detail=f"Unknown record metric: {req.metric}")
 
